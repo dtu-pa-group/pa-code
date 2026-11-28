@@ -282,7 +282,7 @@ def test_string_only_still_rejects_arrays():
     result = run_entrypoint(
         "analyse", ["--abstractions", "string", "jpamb.cases.Arrays.arrayLength:()V"]
     )
-    assert all(line.endswith(";unknown") for line in result.stdout.splitlines())
+    assert all(line == "*;maybe" or line.endswith(";unknown") for line in result.stdout.splitlines())
 
 
 def test_unsupported_array_types_remain_explicit():

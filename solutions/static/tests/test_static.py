@@ -34,7 +34,7 @@ def test_integer_methods(run_analysis, method, expected):
     predictions = run_analysis("jpamb.cases.Simple." + method)
     for outcome, prediction in expected.items():
         assert predictions[outcome] == prediction
-    assert predictions["*"] == "unknown"
+    assert predictions["*"] == "no"
 
 
 @pytest.mark.parametrize(
@@ -45,7 +45,9 @@ def test_integer_methods(run_analysis, method, expected):
     ],
 )
 def test_unsupported_analysis_is_unknown(run_analysis, method):
-    assert set(run_analysis(method).values()) == {"unknown"}
+    predictions = run_analysis(method)
+    assert predictions.pop("*") == "maybe"
+    assert set(predictions.values()) == {"unknown"}
 
 
 def test_budget_exhaustion_is_unknown(run_analysis, monkeypatch):
@@ -54,6 +56,7 @@ def test_budget_exhaustion_is_unknown(run_analysis, monkeypatch):
         static.AbstractInterpreter, "initial", lambda *args: unfinished
     )
     predictions = run_analysis("jpamb.cases.Simple.doNothing:()V")
+    assert predictions.pop("*") == "maybe"
     assert set(predictions.values()) == {"unknown"}
 
 
@@ -111,4 +114,4 @@ def test_loop_with_local_variable(run_analysis):
     predictions = run_analysis("jpamb.cases.Loops.neverDivides:()I")
     assert predictions["divide by zero"] == "no"
     assert predictions["ok"] == "no"
-    assert predictions["*"] == "unknown"
+    assert predictions["*"] == "maybe"

@@ -96,6 +96,7 @@ def combine(static: Sequence[Evidence], dynamic: Sequence[Evidence]) -> dict[str
 def _static(domain, bc, method_id):
     from configuration import parse_options
     from static import AbstractInterpreter
+    from termination import nontermination_prediction
 
     config, _ = parse_options(["--abstractions", domain])
     finals = set()
@@ -110,12 +111,12 @@ def _static(domain, bc, method_id):
         incomplete = bool(interpreter.worklist)
     except NotImplementedError as error:
         print(f"static_{domain}: {error}", file=sys.stderr)
-    return Evidence(
-        {
-            query: "maybe" if query in finals or incomplete or query == "*" else "no"
-            for query in QUERIES
-        }
-    )
+    predictions = {
+        query: "maybe" if query in finals or incomplete else "no"
+        for query in QUERIES
+    }
+    predictions["*"] = nontermination_prediction(bc, method_id, incomplete=incomplete)
+    return Evidence(predictions)
 
 
 def _dynamic(strategy, bc, method_id):

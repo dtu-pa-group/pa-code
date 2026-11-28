@@ -27,7 +27,7 @@ def test_real_technique(name, bytecode, capsys):
     result = engine.run([name], METHOD, bytecode=bytecode)
     assert tuple(result) == jpamb.QUERIES
     assert set(result.values()) <= {"yes", "no", "maybe"}
-    assert result["*"] == "maybe"
+    assert result["*"] == ("no" if name in {"static_sign", "static_int"} else "maybe")
     if name.startswith("dynamic"):
         assert result["ok"] == "yes"
         assert result["divide by zero"] == "yes"
@@ -56,7 +56,7 @@ def test_real_combination_and_jpamb_scoring(bytecode):
         expected, {category: tracker.wager() for category, tracker in trackers.items()}
     )
     assert score == pytest.approx(6)
-    assert response.predictions["*"] == Category("maybe")
+    assert response.predictions["*"] == Category("no")
 
 
 def test_cli_metadata_and_method():

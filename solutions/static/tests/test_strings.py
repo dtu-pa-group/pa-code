@@ -197,9 +197,9 @@ def test_cli_metadata_and_predictions():
     predictions = dict(line.split(";") for line in result.stdout.splitlines())
     assert predictions["ok"] == predictions["assertion error"] == "maybe"
     assert predictions["null pointer"] == "maybe"
-    assert predictions["*"] == "unknown"
+    assert predictions["*"] == "maybe"
     disabled = run_entrypoint("analyse", ["--abstractions", "sign", METHOD])
-    assert all(line.endswith(";unknown") for line in disabled.stdout.splitlines())
+    assert all(line == "*;maybe" or line.endswith(";unknown") for line in disabled.stdout.splitlines())
 
 
 @pytest.mark.parametrize("selection", ["string", "sign,string"])
@@ -223,7 +223,7 @@ def test_interpreter_trace_roundtrip(selection):
 )
 def test_string_only_does_not_analyze_integer_methods(method):
     result = run_entrypoint("analyse", ["--abstractions", "string", method])
-    assert all(line.endswith(";unknown") for line in result.stdout.splitlines())
+    assert all(line == "*;maybe" or line.endswith(";unknown") for line in result.stdout.splitlines())
     combined = run_entrypoint("analyse", ["--abstractions", "sign,string", method])
     assert "divide by zero;maybe" in combined.stdout
 
