@@ -791,7 +791,7 @@
         :reachable (0 1 2 3 4 5 6 7)
       )
     )
-    :results (ok)
+    :results (ok "divide by zero")
   )
   :"jpamb.cases.Dependent.safeDivByN:(I)I" (control
     :coverage (

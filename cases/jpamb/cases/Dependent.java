@@ -13,6 +13,8 @@ public class Dependent {
   }
 
   @Case("(0, 0) -> ok")
+  @Case("(-2147483648, 0) -> divide by zero")
+  @Case("(0, -2147483648) -> divide by zero")
   public static int normalizedDistance(int x, int y) {
     int dst = y - x;
     if (dst == 0) {
