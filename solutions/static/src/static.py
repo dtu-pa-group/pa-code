@@ -5,6 +5,7 @@ from dataclasses import dataclass, field, replace
 
 import array_methods
 import refinement
+from termination import nontermination_prediction
 from abstractions import BooleanSet, IntegerAbstraction, StringSet
 from array_methods import AbstractArray
 from configuration import DEFAULT_CONFIG, AnalysisConfig, parse_options
@@ -532,10 +533,11 @@ def analyse():
         incomplete = True
 
     for outcome in jpamb.QUERIES:
-        if outcome in final:
+        if outcome == "*":
+            prediction = nontermination_prediction(bc, methodid, incomplete=incomplete)
+        elif outcome in final:
             prediction = "maybe"
-        elif incomplete or outcome == "*":
-            # Sign analysis alone does not establish termination.
+        elif incomplete:
             prediction = "unknown"
         else:
             prediction = "no"

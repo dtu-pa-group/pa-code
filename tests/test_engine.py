@@ -112,17 +112,17 @@ class OrchestrationTests(unittest.TestCase):
             engine._selection(["static_interval", "static_int"]), ("static_int",)
         )
         with self.assertRaises(ValueError):
-            engine.run(["dynamic_coverage"], object(), bytecode=object())
+            engine.run(["dynamic_unimplemented"], object(), bytecode=object())
         with self.assertRaises(TypeError):
             engine.run("static_sign")
         with patch.dict(engine.REGISTRY):
             engine.register(
-                "dynamic_coverage",
+                "dynamic_test_extension",
                 "dynamic",
                 lambda bc, mid: engine.Evidence({"ok": "found"}),
             )
             self.assertEqual(
-                engine.run(["dynamic_coverage"], object(), bytecode=object())["ok"],
+                engine.run(["dynamic_test_extension"], object(), bytecode=object())["ok"],
                 "yes",
             )
 
@@ -159,7 +159,7 @@ class OrchestrationTests(unittest.TestCase):
                 ),
                 redirect_stderr(io.StringIO()),
             ):
-                evidence = engine._static("sign", object(), object())
+                evidence = engine._static("sign", SimpleNamespace(getmethod=lambda _: SimpleNamespace(opcodes=[])), object())
             self.assertEqual(
                 evidence.predictions["null pointer"], "maybe" if steps else "no"
             )
